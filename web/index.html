@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6d28d9">
+<meta name="description" content="SolReceipt turns any Solana wallet address into a shop-style receipt in USD, EUR, IDR or JPY. Read-only. Powered by CoinGecko API.">
+<meta name="solreceipt-data" content="api">
+<title>SolReceipt — your Solana wallet as a receipt</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236d28d9'/%3E%3Cpath d='M9 6h14v20l-3.5-2-3.5 2-3.5-2L9 26z' fill='%23fffdf7'/%3E%3Cpath d='M12 11h8M12 15h8M12 19h5' stroke='%231c1917' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#/" aria-label="SolReceipt home"><span class="logo" aria-hidden="true"></span>SolReceipt</a>
+  <span id="mode" class="pill" hidden></span>
+</header>
+<div id="banner" class="banner" hidden></div>
+<main id="app">
+  <section class="hero" id="hero">
+    <h1>Your Solana wallet, printed as a receipt.</h1>
+    <p class="lead">Paste any wallet address. See what is inside and what it is worth in your own currency. Nothing to connect, nothing to sign.</p>
+    <div class="form" role="search">
+      <label for="addr">Solana wallet address</label>
+      <div class="row">
+        <input id="addr" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Paste a wallet address" aria-describedby="addr-msg">
+        <button id="go" type="button" class="primary">Print receipt</button>
+      </div>
+      <p id="addr-msg" class="msg" role="alert" hidden></p>
+      <div class="examples" id="examples" aria-label="Example wallets"></div>
+      <p class="tiny">Read-only: SolReceipt only looks at public balances. It never asks for a wallet connection, a signature or a seed phrase.</p>
+    </div>
+  </section>
+  <section id="out" hidden></section>
+</main>
+<footer class="foot">
+  <p><a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Powered by CoinGecko API</a> · balances from the Solana network · not financial advice</p>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

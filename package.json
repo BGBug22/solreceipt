@@ -1,0 +1,17 @@
+{
+  "name": "solreceipt",
+  "version": "0.1.0",
+  "description": "SolReceipt — turn any Solana wallet address into a shop-style portfolio receipt in USD, EUR, IDR or JPY, with a 30/60/90-day 'what if' against SOL and SPYx and a shareable card. Read-only. Powered by CoinGecko API.",
+  "type": "module",
+  "license": "MIT",
+  "bin": { "solreceipt": "bin/solreceipt.js" },
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node bin/solreceipt.js serve",
+    "test": "node --test",
+    "smoke": "node scripts/smoke.mjs",
+    "scan": "node scripts/scan-secrets.mjs",
+    "snapshot": "node scripts/record-snapshot.mjs",
+    "demo": "node scripts/build-demo.mjs"
+  }
+}
