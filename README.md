@@ -2,6 +2,8 @@
 
 **▶ Live Demo: https://bgbug22.github.io/solreceipt/** (interactive, snapshot of real Solana and CoinGecko API data for three example wallets, no API key needed)
 
+**▶ Demo video (2:15): https://youtu.be/DP-gaZb1X-0**
+
 **Your Solana wallet, printed as a receipt.** Paste any Solana wallet address and get a shop-style receipt of what is inside and what it is worth in **USD, EUR, IDR or JPY**, a **"What if?"** comparison for the last 30/60/90 days against holding only SOL or only SPYx, and a **share card** you can download as PNG or SVG.
 
 Read-only. No wallet connection, no signature, no seed phrase. **Powered by CoinGecko API.**
