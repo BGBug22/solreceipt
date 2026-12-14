@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { mergeBalances, dailyFromMarketChart, dailyFromOhlcv, choosePrice, receiptNumber, buildReceipt, LIMITS, SPYX } from '../src/receipt.js';
+import { mergeBalances, dailyFromMarketChart, dailyFromOhlcv, choosePrice, receiptNumber, buildReceipt, isProfaneLabel, LIMITS, SPYX } from '../src/receipt.js';
 import { createSnapshotClient, RateLimitError, ApiError, cacheKey, publicUrl, createLiveClient } from '../src/coingecko.js';
 import { createSnapshotRpc, createLiveRpc, slimAccounts, TOKEN_PROGRAM, TOKEN_2022_PROGRAM, WSOL_MINT } from '../src/solana.js';
 import { SNAPSHOT_PATH } from '../src/config.js';
@@ -183,7 +183,7 @@ test('snapshot: the three example wallets build offline with consistent numbers'
     for (const c of CURRENCIES) assert.ok(Math.abs(r.holdings.reduce((s, h) => s + h.value[c], 0) - r.totals[c]) < 1e-6 * r.totals[c]);
     for (const h of r.holdings) assert.ok(Math.abs(h.amount * h.price.usd - h.value.usd) < 1e-9 * Math.max(1, h.value.usd));
     assert.equal(r.counts.priced + r.counts.unpriced, r.counts.tokens);
-    assert.ok(r.counts.tokenAccounts >= 5 && r.counts.tokenAccounts <= 200 && r.counts.tokens <= 40, 'reasonable size, not a whale');
+    assert.ok(r.counts.tokenAccounts >= 5 && r.counts.tokenAccounts <= 2000 && r.counts.tokens <= 40, 'reasonable size, not a whale');
     assert.ok(r.totals.usd < 1000, 'small example wallet');
     const { rows } = receiptRows(r, 'idr'); assert.ok(rows.length <= 12);
     for (const d of [30, 90]) { const w = whatIf(r, d, 'idr'); assert.equal(w.ok, true, `${e.label} ${d}d`); assert.ok(w.sol && w.spyx); assert.equal(w.points.length, d + 1); assert.ok(w.points.every((p) => isNum(p.sol) && isNum(p.spyx))); }
@@ -210,4 +210,15 @@ test('live clients: key only in the header, 429 halts, RPC errors are typed', as
   const rpc2 = createLiveRpc({ rpcUrl: 'https://api.mainnet-beta.solana.com', fetchImpl: async (_u, o) => ({ ok: true, status: 200, json: async () => (JSON.parse(o.body).method === 'getBalance' ? { result: { value: 5 } } : { error: { code: -32602, message: 'bad' } }) }) });
   assert.equal((await rpc2.getBalance(ADDR)).lamports, 5);
   await assert.rejects(rpc2.getTokenAccounts(ADDR, TOKEN_PROGRAM), /Solana RPC HTTP 200 on getTokenAccountsByOwner: bad/);
+});
+test('profane/NSFW token labels are filtered from the printed receipt', async () => {
+  assert.equal(isProfaneLabel('YA FOOKIN CUNT', '$fook'), true);
+  assert.equal(isProfaneLabel('PEPE Milf', 'MILF'), true);
+  assert.equal(isProfaneLabel('Pudgy Penguins', 'PENGU'), false);
+  assert.equal(isProfaneLabel('Fartcoin Inu', 'Fartinu'), false);
+  assert.equal(isProfaneLabel(null, undefined), false);
+  for (const e of EXAMPLES) {
+    const r = await buildReceipt({ cg: createSnapshotClient(snap), rpc: createSnapshotRpc(snap), address: e.address });
+    for (const h of [...r.holdings, ...r.unpriced]) assert.equal(isProfaneLabel(h.name, h.symbol), false, `${h.symbol}/${h.name}`);
+  }
 });

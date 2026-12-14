@@ -20,6 +20,13 @@ const chunk = (a, n) => { const o = []; for (let i = 0; i < a.length; i += n) o.
 const day = (ms) => new Date(ms).toISOString().slice(0, 10);
 const num = (x) => { const v = typeof x === 'string' ? Number(x) : x; return isNum(v) ? v : null; };
 
+/** Display filter: a token whose name or symbol contains a profane/NSFW word is
+ *  printed under its short mint address instead (amounts and prices untouched). */
+const PROFANE_WORDS = /\b(cunt|milf|fuck\w*|fook\w*|shit\w*|bitch\w*|porn\w*|pussy|whore|slut|hentai|boobs|tits|nsfw)\b/i;
+export function isProfaneLabel(...labels) {
+  return labels.some((s) => typeof s === 'string' && PROFANE_WORDS.test(s.replace(/[^a-z0-9]+/gi, ' ')));
+}
+
 /** Merge token accounts into one balance per mint. Single-unit, zero-decimal tokens are counted as collectibles. */
 export function mergeBalances(lists) {
   const by = new Map();
@@ -129,7 +136,8 @@ export async function buildReceipt({ cg, rpc, address: input }) {
       ev(`Token names, DEX price, pool size (${part.length} tokens)`, r);
       for (const d of r.data?.data || []) {
         const a = d.attributes || {};
-        meta.set(a.address, { name: a.name || null, symbol: a.symbol || null, image: a.image_url && /^https:\/\//.test(a.image_url) ? a.image_url : null, coinId: a.coingecko_coin_id || null,
+        const profane = isProfaneLabel(a.name, a.symbol);
+        meta.set(a.address, { name: profane ? null : (a.name || null), symbol: profane ? null : (a.symbol || null), image: !profane && a.image_url && /^https:\/\//.test(a.image_url) ? a.image_url : null, coinId: a.coingecko_coin_id || null,
           priceUsd: num(a.price_usd), reserveUsd: num(a.total_reserve_in_usd), topPool: (d.relationships?.top_pools?.data?.[0]?.id || '').replace(/^solana_/, '') || null });
       }
     }),
